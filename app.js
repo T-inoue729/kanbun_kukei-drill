@@ -25,6 +25,8 @@ function order(t){
 }
 const plain=t=>parse(t).map(x=>x.c).join('');
 const html=t=>parse(t).map(x=>x.mk?`<span class="kk">${x.c}<sub>${x.mk}</sub></span>`:x.c).join('');
+const cnt=(ts,m)=>ts.filter(x=>x.mk.replace('レ','')===m).length;
+const balanced=ts=>cnt(ts,'一')===cnt(ts,'二')&&cnt(ts,'三')<=cnt(ts,'二')&&cnt(ts,'四')<=cnt(ts,'三');
 function mutate(e){
  const base0=parse(e.t),want=e.ord;
  for(let k=0;k<300;k++){
@@ -35,7 +37,7 @@ function mutate(e){
   else if(op===3&&ts[i].mk){const j=i+(Math.random()<.5?-1:1);if(j>=0&&j<ts.length&&!ts[j].mk){ts[j].mk=ts[i].mk;ts[i].mk=''}}
   else continue;
   const s=unparse(ts);if(s===e.t)continue;const o=order(ts);
-  if(o!==want&&!o.endsWith('!')&&order(s)===o)return s;}
+  if(balanced(ts)&&o!==want&&!o.endsWith('!')&&order(s)===o)return s;}
  return null;
 }
 /* ---- 問題の生成 ---- */
@@ -64,10 +66,10 @@ K.forEach(k=>{
  Q.push({id:'k'+k.n,g:k.g,t:'kind',p:`読みが<b>${k.y}</b>、意味が<b>${k.m}</b>の句形は、何形？`,a:gname(k),d:gs,why:`<b>${gname(k)}</b>です。句形：${k.p}`});
 });
 E.forEach((e,i)=>{
- Q.push({id:'e'+i,g:eg(e),t:'kaeri',p:`白文<div class="wb">${plain(e.t)}</div>を、<b>「${e.y}」</b>と読むとき、返り点の付け方として正しいものはどれ？`,a:e.t,
-  mk:e,why:`正解：<span class="wb">${html(e.t)}</span><br>読む順：${e.ord.split('').join('→')}<br>書き下し：${e.y}<br>訳：${e.m}`,html:true});
- Q.push({id:'ey'+i,g:eg(e),t:'ex',p:`<div class="wb">${html(e.t)}</div>の書き下し文は？`,a:e.y,d:shuf(E.filter(x=>x!==e).map(x=>x.y)).slice(0,3),why:`<span class="wb">${html(e.t)}</span><br>書き下し：<b>${e.y}</b><br>訳：${e.m}`});
- Q.push({id:'em'+i,g:eg(e),t:'ex',p:`<div class="wb">${html(e.t)}</div>（${e.y}）の現代語訳は？`,a:e.m,d:shuf(E.filter(x=>x!==e).map(x=>x.m)).slice(0,3),why:`<span class="wb">${html(e.t)}</span><br>書き下し：${e.y}<br>訳：<b>${e.m}</b>`});
+ Q.push({id:'e'+i,g:eg(e),t:'kaeri',p:`白文<div class="vbox"><div class="vt">${plain(e.t)}</div></div>を、<b>「${e.y}」</b>と読むとき、返り点の付け方として正しいものはどれ？`,a:e.t,
+  mk:e,why:`正解：<div class="vbox"><div class="vt">${html(e.t)}</div></div>読む順：${e.ord.split('').join('→')}<br>書き下し：${e.y}<br>訳：${e.m}`,html:true});
+ Q.push({id:'ey'+i,g:eg(e),t:'ex',p:`<div class="vbox"><div class="vt">${html(e.t)}</div></div>の書き下し文は？`,a:e.y,d:shuf(E.filter(x=>x!==e).map(x=>x.y)).slice(0,3),why:`<div class="vbox"><div class="vt">${html(e.t)}</div></div>書き下し：<b>${e.y}</b><br>訳：${e.m}`});
+ Q.push({id:'em'+i,g:eg(e),t:'ex',p:`<div class="vbox"><div class="vt">${html(e.t)}</div></div>（${e.y}）の現代語訳は？`,a:e.m,d:shuf(E.filter(x=>x!==e).map(x=>x.m)).slice(0,3),why:`<div class="vbox"><div class="vt">${html(e.t)}</div></div>書き下し：${e.y}<br>訳：<b>${e.m}</b>`});
 });
 /* ---- 進捗 ---- */
 let P=LS(KEY,{});
@@ -105,14 +107,14 @@ function build(q){
   while(d.length<3)d.push(q.mk.t.replace(/\{[^}]*\}/g,'')+'（返り点なし）'+d.length);}
  return shuf([q.a,...d.slice(0,3)]);
 }
-const lab=(q,o)=>q.html?`<span class="wb">${html(o)}</span>`:o;
+const lab=(q,o)=>q.html?`<span class="vt">${html(o)}</span>`:o;
 function show(){
  const q=run.qs[run.i];run.cur={q,opts:build(q),done:false};
  $('app').innerHTML=`<div class="qh"><button class="back" id="bk1">◀ もどる</button><span>${run.i+1} / ${run.qs.length}</span><span class="tag">${T[q.t].name}</span></div>
  <div class="bar lg"><i style="width:${run.i/run.qs.length*100}%"></i></div>
  <div class="qbox"><div class="qtext">${q.p}</div></div>
  <button class="big think" id="think">まず自分で答えを考えよう<small>考えたらタップして、選択肢を見る</small></button>
- <div class="opts" id="opts" hidden>${run.cur.opts.map((o,i)=>`<button class="opt" data-i="${i}">${lab(q,o)}</button>`).join('')}</div>
+ <div class="opts${q.html?' v2':''}" id="opts" hidden>${run.cur.opts.map((o,i)=>`<button class="opt" data-i="${i}">${lab(q,o)}</button>`).join('')}</div>
  <div id="fb"></div>`;
  $('think').onclick=()=>{$('think').hidden=true;$('opts').hidden=false;$('opts').scrollIntoView({block:'nearest',behavior:'smooth'})};
  $('bk1').onclick=()=>{if(confirm('ここまでの結果は保存されます。ホームに戻りますか？'))home()};

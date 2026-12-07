@@ -63,3 +63,12 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* 縦書き */
+.vbox{display:flex;justify-content:center;margin:8px 0;padding:8px 0}
+.vt{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;display:inline-block;font-size:22px;line-height:2;letter-spacing:.05em;text-align:left}
+.vt .kk{position:relative;display:inline-block}
+.vt .kk sub{position:absolute;left:-.62em;bottom:-.25em;font-size:.52em;line-height:1;top:auto;margin:0;vertical-align:baseline;writing-mode:vertical-rl;color:var(--acc);font-weight:700}
+.opts.v2{grid-template-columns:1fr 1fr;gap:10px}
+.opts.v2 .opt{display:flex;justify-content:center;padding:14px 6px;min-height:150px}
+.opts.v2 .vt{font-size:19px;line-height:1.9;padding-left:.7em}
